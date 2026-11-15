@@ -1792,6 +1792,13 @@ config SND_SOC_RT5651
 	tristate
 	depends on I2C
 
+config SND_SOC_TC358749X
+	tristate "Toshiba TC358749X HDMI audio receiver"
+	depends on I2C
+	help
+	  ASoC codec driver for the audio path of the TC358749X HDMI
+	  receiver.
+
 config SND_SOC_RT5659
 	tristate "Realtek RT5658/RT5659 Codec"
 	depends on I2C

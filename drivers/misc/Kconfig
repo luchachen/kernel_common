@@ -652,6 +652,16 @@ config MCHP_LAN966X_PCI
 	    - lan966x-miim (MDIO_MSCC_MIIM)
 	    - lan966x-switch (LAN966X_SWITCH)
 
+config WLS_HDMI_IN
+	tristate "RuiJie WLS HDMI input status"
+	depends on OF && GPIOLIB
+	select EXTCON
+	help
+	  Report HDMI-input cable presence for the RK3399 WLS board.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called wls_hdmi_in.
+
 config PKVM_SMC_FILTER
 	tristate "pKVM SMC Filter"
 	depends on KVM && ARM64 && m

@@ -1297,6 +1297,20 @@ config VIDEO_TC358743_CEC
 	  When selected the tc358743 will support the optional
 	  HDMI CEC feature.
 
+config VIDEO_TC358749X
+	tristate "Toshiba TC358749X HDMI to MIPI CSI-2 bridge"
+	depends on VIDEO_DEV && I2C
+	select MEDIA_CONTROLLER
+	select VIDEO_V4L2_SUBDEV_API
+	select HDMI
+	select V4L2_FWNODE
+	help
+	  Support for the Toshiba TC358749X HDMI to MIPI CSI-2 bridge
+	  used by the RK3399 WLS HDMI-input path.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called tc35874x.
+
 config VIDEO_TC358746
 	tristate "Toshiba TC358746 parallel-CSI2 bridge"
 	depends on VIDEO_DEV && PM && I2C
