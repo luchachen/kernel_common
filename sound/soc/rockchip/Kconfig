@@ -92,4 +92,12 @@ config SND_SOC_RK3399_GRU_SOUND
 	  Say Y or M here if you want to add support multiple codecs for SoC
 	  audio on Rockchip RK3399 GRU boards.
 
+config SND_SOC_ROCKCHIP_HDMI_DP
+	tristate "Rockchip HDMI and DisplayPort audio"
+	depends on OF
+	select SND_SOC_ROCKCHIP_I2S
+	help
+	  Machine driver for the HDMI and DisplayPort audio path on
+	  Rockchip RK3399 boards.
+
 endmenu
