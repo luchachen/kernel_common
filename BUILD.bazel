@@ -190,6 +190,14 @@ write_file(
     visibility = ["//visibility:private"],
 )
 
+# Public handle for device system_dlkm images that want the same module info
+# file the GKI common kernel ships.
+alias(
+    name = "gki_module_info_arm64",
+    actual = ":generate_gki_module_info_arm64",
+    visibility = ["//visibility:public"],
+)
+
 write_file(
     name = "generate_gki_module_info_x86_64",
     out = "generate_gki_module_info_x86_64/README",
@@ -1890,6 +1898,17 @@ devicetree_library(
         "arch/arm64/boot/dts/exynos/google/**/*.h",
     ]),
     includes = ["arch/arm64/boot/dts/exynos/google"],
+    visibility = ["//devices/google:__subpackages__"],
+    deps = ["//common:dtc_includes_aarch64"],
+)
+
+devicetree_library(
+    name = "all_rockchip_dtsi",
+    hdrs = glob([
+        "arch/arm64/boot/dts/rockchip/**/*.dtsi",
+        "arch/arm64/boot/dts/rockchip/**/*.h",
+    ]),
+    includes = ["arch/arm64/boot/dts/rockchip"],
     visibility = ["//devices/google:__subpackages__"],
     deps = ["//common:dtc_includes_aarch64"],
 )
