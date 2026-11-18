@@ -1008,6 +1008,7 @@ static struct kbase_device *to_kbase_device(struct device *dev)
 static int assign_irqs(struct platform_device *pdev)
 {
 	struct kbase_device *kbdev = to_kbase_device(&pdev->dev);
+	static const char *const irq_names[] = { "JOB", "MMU", "GPU" };
 	int i;
 
 	if (!kbdev)
@@ -1015,32 +1016,14 @@ static int assign_irqs(struct platform_device *pdev)
 
 	/* 3 IRQ resources */
 	for (i = 0; i < 3; i++) {
-		struct resource *irq_res;
-		int irqtag;
+		int irq = platform_get_irq_byname(pdev, irq_names[i]);
 
-		irq_res = platform_get_resource(pdev, IORESOURCE_IRQ, i);
-		if (!irq_res) {
-			dev_err(kbdev->dev, "No IRQ resource at index %d\n", i);
-			return -ENOENT;
-		}
+		if (irq < 0)
+			return irq;
 
-#ifdef CONFIG_OF
-		if (!strncasecmp(irq_res->name, "JOB", 3)) {
-			irqtag = JOB_IRQ_TAG;
-		} else if (!strncasecmp(irq_res->name, "MMU", 3)) {
-			irqtag = MMU_IRQ_TAG;
-		} else if (!strncasecmp(irq_res->name, "GPU", 3)) {
-			irqtag = GPU_IRQ_TAG;
-		} else {
-			dev_err(&pdev->dev, "Invalid irq res name: '%s'\n",
-				irq_res->name);
-			return -EINVAL;
-		}
-#else
-		irqtag = i;
-#endif /* CONFIG_OF */
-		kbdev->irqs[irqtag].irq = irq_res->start;
-		kbdev->irqs[irqtag].flags = irq_res->flags & IRQF_TRIGGER_MASK;
+		kbdev->irqs[i].irq = irq;
+		kbdev->irqs[i].flags =
+			irq_get_trigger_type(irq) & IRQF_TRIGGER_MASK;
 	}
 
 	return 0;
