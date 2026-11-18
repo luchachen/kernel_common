@@ -2044,9 +2044,6 @@ int kbase_mmap(struct file *file, struct vm_area_struct *vma)
 
 	dev_dbg(dev, "kbase_mmap\n");
 
-	/* strip away corresponding VM_MAY% flags to the VM_% flags requested */
-	vm_flags_clear(vma, (vma->vm_flags & (VM_READ | VM_WRITE)) << 4);
-
 	if (0 == nr_pages) {
 		err = -EINVAL;
 		goto out;
