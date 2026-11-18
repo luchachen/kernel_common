@@ -2008,12 +2008,15 @@ static int kbase_check_flags(int flags)
 }
 
 
-static unsigned long kbase_unmapped_area_topdown(struct vm_unmapped_area_info
-		*info, bool is_shader_code)
+static unsigned long kbase_unmapped_area(struct vm_unmapped_area_info *info,
+					 bool is_shader_code, bool topdown)
 {
 	unsigned long addr;
 
-	info->flags |= VM_UNMAPPED_AREA_TOPDOWN;
+	if (topdown)
+		info->flags |= VM_UNMAPPED_AREA_TOPDOWN;
+	else
+		info->flags &= ~VM_UNMAPPED_AREA_TOPDOWN;
 
 	for (;;) {
 		addr = vm_unmapped_area(info);
@@ -2021,13 +2024,15 @@ static unsigned long kbase_unmapped_area_topdown(struct vm_unmapped_area_info
 			return addr;
 
 		if (!is_shader_code ||
-		    (!(addr & BASE_MEM_MASK_4GB) &&
-		     !((addr + info->length) & BASE_MEM_MASK_4GB)))
+		    ((addr >> 32) == ((addr + info->length - 1) >> 32)))
 			return addr;
 
 		/* The highest suitable gap crosses a 4GB boundary. Search for
 		 * the next lower gap. */
-		info->high_limit = addr;
+		if (topdown)
+			info->high_limit = addr;
+		else
+			info->low_limit = addr + info->length;
 	}
 }
 
@@ -2044,6 +2049,7 @@ static unsigned long kbase_get_unmapped_area(struct file *filp,
 	unsigned long align_mask = 0;
 	unsigned long high_limit = mm->mmap_base;
 	unsigned long low_limit = PAGE_SIZE;
+	unsigned long fallback_low_limit = PAGE_SIZE;
 	int cpu_va_bits = BITS_PER_LONG;
 	int gpu_pc_bits =
 	      kctx->kbdev->gpu_props.props.core_props.log2_program_counter_size;
@@ -2074,6 +2080,7 @@ static unsigned long kbase_get_unmapped_area(struct file *filp,
 		}
 
 		low_limit = SZ_2M;
+		fallback_low_limit = SZ_2M;
 	} else {
 		cpu_va_bits = 32;
 	}
@@ -2107,7 +2114,7 @@ static unsigned long kbase_get_unmapped_area(struct file *filp,
 	info.align_offset = align_offset;
 	info.align_mask = align_mask;
 
-	ret = kbase_unmapped_area_topdown(&info, is_shader_code);
+	ret = kbase_unmapped_area(&info, is_shader_code, true);
 
 	if (IS_ERR_VALUE(ret) && high_limit == mm->mmap_base &&
 			high_limit < (kctx->same_va_end << PAGE_SHIFT)) {
@@ -2116,7 +2123,18 @@ static unsigned long kbase_get_unmapped_area(struct file *filp,
 		info.high_limit = min_t(u64, TASK_SIZE,
 					(kctx->same_va_end << PAGE_SHIFT));
 
-		ret = kbase_unmapped_area_topdown(&info, is_shader_code);
+		ret = kbase_unmapped_area(&info, is_shader_code, true);
+	}
+
+	if (IS_ERR_VALUE(ret)) {
+		/* The top-down search can fail when a large aligned mapping has
+		 * to fit between fragmented VMAs. Retry from low addresses, as
+		 * the generic mmap allocator does.
+		 */
+		info.low_limit = fallback_low_limit;
+		info.high_limit = min_t(u64, TASK_SIZE,
+					(kctx->same_va_end << PAGE_SHIFT));
+		ret = kbase_unmapped_area(&info, is_shader_code, false);
 	}
 
 	return ret;
