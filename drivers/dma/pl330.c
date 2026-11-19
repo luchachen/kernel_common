@@ -1822,7 +1822,40 @@ static void pl330_release_channel(struct pl330_thread *thrd)
 static void read_dmac_config(struct pl330_dmac *pl330)
 {
 	void __iomem *regs = pl330->base;
+	u32 config[5];
 	u32 val;
+
+	if (pl330->ddma.dev->of_node &&
+	    !of_property_read_u32_array(pl330->ddma.dev->of_node,
+					"rockchip,pl330-config", config,
+					ARRAY_SIZE(config))) {
+		if (!config[2] || config[2] > PL330_MAX_CHAN ||
+		    config[3] > PL330_MAX_PERI || !config[4] ||
+		    config[4] > PL330_MAX_IRQS) {
+			dev_warn(pl330->ddma.dev,
+				 "Invalid rockchip,pl330-config, using discovery registers\n");
+		} else {
+			pl330->pcfg.data_bus_width = config[0];
+			pl330->pcfg.data_buf_dep = config[1];
+			pl330->pcfg.num_chan = config[2];
+			pl330->pcfg.num_peri = config[3];
+			pl330->pcfg.num_events = config[4];
+			/*
+			 * The RK3399 discovery registers read back as zero.
+			 * Preserve their secure-manager semantics rather than
+			 * inventing a non-secure channel mask.
+			 */
+			pl330->pcfg.mode = 0;
+			if (pl330->pcfg.num_peri)
+				pl330->pcfg.peri_ns =
+					(u32)(BIT_ULL(pl330->pcfg.num_peri) - 1);
+			else
+				pl330->pcfg.peri_ns = 0;
+			pl330->pcfg.irq_ns =
+				(u32)(BIT_ULL(pl330->pcfg.num_chan) - 1);
+			return;
+		}
+	}
 
 	val = readl(regs + CRD) >> CRD_DATA_WIDTH_SHIFT;
 	val &= CRD_DATA_WIDTH_MASK;
