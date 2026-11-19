@@ -51,12 +51,12 @@ brcmfmac-$(CONFIG_DMI) += \
 brcmfmac-$(CONFIG_ACPI) += \
 		acpi.o
 
-ifeq ($(CONFIG_BRCMFMAC),m)
+ifeq ($(CONFIG_BRCMFMAC_FWVID_MODULES),y)
 obj-m += wcc/
 obj-m += cyw/
 obj-m += bca/
 else
-brcmfmac-$(CONFIG_BRCMFMAC) += wcc/core.o
-brcmfmac-$(CONFIG_BRCMFMAC) += cyw/core.o
-brcmfmac-$(CONFIG_BRCMFMAC) += bca/core.o
+brcmfmac-y += wcc/core.o
+brcmfmac-y += cyw/core.o
+brcmfmac-y += bca/core.o
 endif

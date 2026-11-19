@@ -8,6 +8,15 @@ config BRCMFMAC
 	  interface support. If you choose to build a module, it'll be called
 	  brcmfmac.ko.
 
+config BRCMFMAC_FWVID_MODULES
+	bool "Broadcom firmware vendor backends as modules"
+	depends on BRCMFMAC = m
+	default y
+	help
+	  Build the Broadcom, Cypress, and WCC firmware backends as separate
+	  modules. Disable this when kernel module autoloading is unavailable,
+	  so that the firmware backends are linked into brcmfmac.ko.
+
 config BRCMFMAC_PROTO_BCDC
 	bool
 
