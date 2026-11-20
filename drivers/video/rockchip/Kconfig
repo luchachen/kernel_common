@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+menu "Rockchip Video Support"
+
+source "drivers/video/rockchip/mpp/Kconfig"
+
+endmenu

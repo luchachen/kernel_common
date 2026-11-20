@@ -60,6 +60,8 @@ config VIDEOMODE_HELPERS
 config HDMI
 	bool
 
+source "drivers/video/rockchip/Kconfig"
+
 endif # HAS_IOMEM
 
 config FIRMWARE_EDID
